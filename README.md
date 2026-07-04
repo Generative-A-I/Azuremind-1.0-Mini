@@ -1,0 +1,1 @@
+# Azuremind-1.0-Mini
