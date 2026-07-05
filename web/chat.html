@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini GPT Chat</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #111; color: #f5f5f5; }
+    .container { max-width: 900px; margin: 0 auto; padding: 24px; }
+    .chat { background: #1c1c1c; border-radius: 12px; padding: 16px; min-height: 480px; }
+    .message { margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; white-space: pre-wrap; }
+    .user { background: #2a4365; }
+    .bot { background: #2f2f2f; }
+    textarea { width: 100%; min-height: 90px; border-radius: 8px; padding: 10px; box-sizing: border-box; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; background: #4c6ef5; color: white; }
+    .controls { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+    .status { margin-top: 8px; color: #aaa; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mini GPT Chat</h1>
+    <div id="chat" class="chat"></div>
+    <textarea id="prompt" placeholder="Type your message..."></textarea>
+    <div class="controls">
+      <button onclick="sendMessage()">Send</button>
+      <span class="status" id="status">Ready</span>
+    </div>
+  </div>
+  <script>
+    async function sendMessage() {
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) return;
+      const chat = document.getElementById('chat');
+      const status = document.getElementById('status');
+      chat.innerHTML += `<div class="message user">You: ${prompt}</div>`;
+      document.getElementById('prompt').value = '';
+      status.textContent = 'Generating...';
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, max_new_tokens: 120, temperature: 0.8, top_k: 40, top_p: 0.9, repetition_penalty: 1.1 })
+        });
+        const data = await res.json();
+        if (data.response) {
+          chat.innerHTML += `<div class="message bot">Bot: ${data.response}</div>`;
+        } else if (data.error) {
+          chat.innerHTML += `<div class="message bot">Bot: Error: ${data.error}</div>`;
+        }
+      } catch (err) {
+        chat.innerHTML += `<div class="message bot">Bot: Error: ${err.message}</div>`;
+      } finally {
+        status.textContent = 'Ready';
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
+  </script>
+</body>
+</html>

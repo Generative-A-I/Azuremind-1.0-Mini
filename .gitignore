@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.bin
+*.pt
+*.pth
+*.log
+checkpoints/
+outputs/runs/
+data/raw_gutenberg/
+data/processed/
